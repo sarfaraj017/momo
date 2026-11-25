@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Book About You — Interactive Birthday Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Homemade+Apple&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Subtle film grain & sunlit botanical shadow atmosphere -->
+  <div class="desk-atmosphere" aria-hidden="true">
+    <div class="sunlight-wash"></div>
+    <div class="leaf-shadows"></div>
+    <div class="film-grain"></div>
+  </div>
+
+  <!-- Discreet floating utility controls -->
+  <aside class="floating-controls" aria-label="Diary controls">
+    <button
+      type="button"
+      id="musicToggleBtn"
+      class="pill-btn"
+      aria-label="Toggle background music"
+      aria-pressed="false"
+      title="Play or mute background music"
+    >
+      <span class="pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      </span>
+      <span class="pill-label" id="musicStatusLabel">Music Off</span>
+    </button>
+
+    <label
+      for="quickAudioInput"
+      class="pill-btn"
+      title="Pick an offline song from your device"
+      aria-label="Choose offline background song"
+    >
+      <span class="pill-icon" aria-hidden="true">♪</span>
+      <span class="pill-label">Change Song</span>
+    </label>
+    <input type="file" id="quickAudioInput" accept="audio/*" class="visually-hidden" />
+
+    <button
+      type="button"
+      id="editModeBtn"
+      class="pill-btn"
+      aria-label="Toggle inline edit mode"
+      aria-pressed="false"
+      title="Click text directly on the diary pages to edit"
+    >
+      <span class="pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </span>
+      <span class="pill-label">Quick Edit</span>
+    </button>
+
+    <button
+      type="button"
+      id="personalizeBtn"
+      class="pill-btn pill-btn--accent"
+      aria-label="Open personalization studio"
+      aria-expanded="false"
+      aria-controls="personalizeDrawer"
+    >
+      <span class="pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+          <line x1="16" y1="8" x2="2" y2="22" />
+          <line x1="17.5" y1="15" x2="9" y2="15" />
+        </svg>
+      </span>
+      <span class="pill-label">Personalize</span>
+    </button>
+  </aside>
+
+  <!-- Main Diary Stage -->
+  <main class="diary-stage" id="diaryStage">
+    <!-- ==================== CLOSED DIARY COVER ==================== -->
+    <section
+      class="book-cover-scene"
+      id="bookCoverScene"
+      aria-label="Closed Diary Cover"
+    >
+      <div class="closed-diary" id="closedDiary">
+        <!-- Layered page block edge visible on the right & bottom -->
+        <div class="diary-thickness" aria-hidden="true"></div>
+        <!-- Hanging silk ribbon bookmark -->
+        <div class="cover-ribbon" aria-hidden="true"></div>
+
+        <!-- Front Cover Board -->
+        <div class="cover-front" id="coverFront">
+          <div class="cover-spine-crease" aria-hidden="true"></div>
+          <div class="brass-corner brass-corner--tl" aria-hidden="true"></div>
+          <div class="brass-corner brass-corner--tr" aria-hidden="true"></div>
+          <div class="brass-corner brass-corner--bl" aria-hidden="true"></div>
+          <div class="brass-corner brass-corner--br" aria-hidden="true"></div>
+
+          <!-- Pressed Rose Botanical SVG -->
+          <div class="cover-floral" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="94" height="94" fill="none">
+              <path d="M62 106 C60 86 64 68 58 46" stroke="#62735B" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M59 80 C46 75 40 66 36 60 C46 61 54 67 59 76 Z" fill="#7D8E74" opacity="0.88"/>
+              <path d="M61 68 C73 61 81 55 86 48 C75 50 67 56 61 65 Z" fill="#6F8066" opacity="0.85"/>
+              <path d="M58 92 C48 89 43 85 40 80 C48 81 54 85 58 90 Z" fill="#8C9C82" opacity="0.82"/>
+              <circle cx="57" cy="36" r="16" fill="#A9585A" opacity="0.92"/>
+              <path d="M44 34 C46 22 65 20 71 32 C74 41 64 49 54 47 C46 45 43 40 44 34 Z" fill="#C47474" opacity="0.9"/>
+              <path d="M50 32 C53 25 63 26 65 33 C66 39 59 42 54 40 C50 38 49 35 50 32 Z" fill="#8E4246"/>
+              <path d="M54 34 C56 30 60 31 60 35 C60 37 57 38 55 37 Z" fill="#DDA19F" opacity="0.7"/>
+            </svg>
+          </div>
+
+          <!-- Vintage postage stamp ornament -->
+          <div class="cover-stamp" aria-hidden="true">
+            <div class="stamp-inner">
+              <span class="stamp-heart">♡</span>
+              <span class="stamp-year" data-bind="specialDate">FOR YOU</span>
+            </div>
+          </div>
+
+          <!-- Cream Linen Inset Plaque -->
+          <div class="cover-plaque">
+            <div class="plaque-border">
+              <span class="cover-for-label">
+                For <span data-bind="recipientName" data-editable="recipientName">You</span>
+              </span>
+
+              <h1
+                class="cover-title"
+                data-bind="coverTitle"
+                data-editable="coverTitle"
+              >
+                A Little Book About You
+              </h1>
+
+              <div class="cover-divider" aria-hidden="true">
+                <span></span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                <span></span>
+              </div>
+
+              <p
+                class="cover-subtitle"
+                data-bind="coverSubtitle"
+                data-editable="coverSubtitle"
+              >
+                Written with love, just for you.
+              </p>
+
+              <button type="button" id="openDiaryBtn" class="open-diary-btn">
+                <span class="wax-seal-dot" aria-hidden="true">❦</span>
+                <span>Open Your Diary</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Delicate Gold Sparkle Doodles -->
+          <svg class="doodle-star doodle-star--cover-1" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#E3BE5A"/>
+          </svg>
+          <svg class="doodle-star doodle-star--cover-2" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#E3BE5A"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OPEN DIARY SPREAD ==================== -->
+    <section
+      class="open-diary-scene is-hidden"
+      id="openDiaryScene"
+      aria-label="Open Birthday Diary"
+      aria-hidden="true"
+    >
+      <div class="diary-book-shell" id="diaryBookShell">
+        <!-- Subtle bound edge shadows -->
+        <div class="book-under-pages-left" aria-hidden="true"></div>
+        <div class="book-under-pages-right" aria-hidden="true"></div>
+
+        <!-- Silk Ribbon Bookmark + Interactive Chapter Tabs -->
+        <nav class="bookmark-ribbon-nav" aria-label="Diary pages bookmark navigation">
+          <button type="button" class="ribbon-tab is-active" data-goto-page="1" aria-label="Go to Page 1: The Beginning">
+            <span class="ribbon-num">01</span>
+            <span class="ribbon-name">Beginning</span>
+          </button>
+          <button type="button" class="ribbon-tab" data-goto-page="2" aria-label="Go to Page 2: Our Little Memories">
+            <span class="ribbon-num">02</span>
+            <span class="ribbon-name">Memories</span>
+          </button>
+          <button type="button" class="ribbon-tab" data-goto-page="3" aria-label="Go to Page 3: Little Things, Big Feelings">
+            <span class="ribbon-num">03</span>
+            <span class="ribbon-name">Feelings</span>
+          </button>
+          <button type="button" class="ribbon-tab" data-goto-page="4" aria-label="Go to Page 4: A Memory in Motion">
+            <span class="ribbon-num">04</span>
+            <span class="ribbon-name">In Motion</span>
+          </button>
+          <button type="button" class="ribbon-tab" data-goto-page="5" aria-label="Go to Page 5: Ten Photo Album">
+            <span class="ribbon-num">05</span>
+            <span class="ribbon-name">10 Photos</span>
+          </button>
+          <button type="button" class="ribbon-tab" data-goto-page="6" aria-label="Go to Page 6: Five Video Reels">
+            <span class="ribbon-num">06</span>
+            <span class="ribbon-name">5 Videos</span>
+          </button>
+        </nav>
+
+        <!-- Hanging Decorative Ribbon Tail -->
+        <div class="book-ribbon-tail" aria-hidden="true"></div>
+
+        <!-- Center Spine Crease -->
+        <div class="book-spine-shadow" aria-hidden="true"></div>
+
+        <!-- 3D Page Turn Overlay Leaf -->
+        <div class="page-turn-leaf" id="pageTurnLeaf" aria-hidden="true">
+          <div class="leaf-front"></div>
+          <div class="leaf-back"></div>
+        </div>
+
+        <!-- ==================== SPREAD 01: THE BEGINNING ==================== -->
+        <article
+          class="diary-spread is-active"
+          data-page="1"
+          aria-label="Page 1: The Beginning"
+        >
+          <!-- Left Half of Spread 01 -->
+          <div class="spread-half spread-half--left spread-half--rose-mat">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter I · The Beginning</span>
+              <span class="date-stamp" data-bind="specialDate" data-editable="specialDate">Birthday Edition</span>
+            </div>
+
+            <!-- Pressed Floral + Keepsake Collage -->
+            <div class="p1-keepsake-collage">
+              <div class="washi-tape washi-tape--top" aria-hidden="true"></div>
+
+              <div class="p1-envelope-card">
+                <div class="p1-card-stamp" aria-hidden="true">
+                  <span>★</span>
+                  <small>LOVE</small>
+                </div>
+
+                <div class="p1-pressed-rose" aria-hidden="true">
+                  <svg viewBox="0 0 100 110" width="76" height="84" fill="none">
+                    <path d="M52 98 C50 78 53 60 48 40" stroke="#62735B" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M50 75 C39 70 34 62 30 57 C39 58 46 64 50 72 Z" fill="#7D8E74"/>
+                    <path d="M51 64 C62 58 69 52 74 46 C64 48 57 53 51 61 Z" fill="#6F8066"/>
+                    <circle cx="48" cy="32" r="14" fill="#A9585A"/>
+                    <path d="M37 30 C39 20 55 18 60 29 C63 36 54 43 46 41 C39 39 36 35 37 30 Z" fill="#C47474"/>
+                    <path d="M43 29 C45 23 53 24 55 30 C56 35 50 37 46 35 C43 34 42 31 43 29 Z" fill="#8E4246"/>
+                  </svg>
+                </div>
+
+                <p class="p1-dedication-label">Dedicated to</p>
+                <p
+                  class="p1-dedication-name"
+                  data-bind="recipientName"
+                  data-editable="recipientName"
+                >
+                  You
+                </p>
+                <p class="p1-dedication-sub">Keeper of favorite days</p>
+              </div>
+
+              <!-- Small handwritten scrap pinned with brass paperclip -->
+              <div class="pinned-scrap">
+                <span class="paperclip" aria-hidden="true"></span>
+                <p class="scrap-handwriting" data-bind="page1SideNote" data-editable="page1SideNote">
+                  Every page inside was written slowly, thinking of your smile &amp; all the warmth you bring.
+                </p>
+              </div>
+            </div>
+
+            <div class="page-footer-num">01</div>
+          </div>
+
+          <!-- Right Half of Spread 01 -->
+          <div class="spread-half spread-half--right spread-half--ruled">
+            <div class="ink-flourish" aria-hidden="true">❦</div>
+
+            <h2
+              class="diary-heading"
+              data-bind="page1Heading"
+              data-editable="page1Heading"
+            >
+              Dear You...
+            </h2>
+
+            <div class="salutation-row">
+              <span class="salutation-for">To my favorite person,</span>
+              <span class="salutation-name" data-bind="recipientName"></span>
+            </div>
+
+            <p
+              class="diary-body-letter"
+              data-bind="page1Body"
+              data-editable="page1Body"
+            >
+              Some people come into our lives unexpectedly, and somehow they make everything a little more beautiful. This little diary is my way of celebrating someone who deserves all the happiness in the world. Today, every page belongs to you.
+            </p>
+
+            <div class="p1-margin-doodle">
+              <svg class="doodle-star" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#D5AE48"/>
+              </svg>
+              <span class="handwritten-whisper">Turn the page gently…</span>
+            </div>
+
+            <div class="signature-block">
+              <span class="signature-label">Always yours,</span>
+              <span
+                class="signature-name"
+                data-bind="senderName"
+                data-editable="senderName"
+              >
+                Someone Who Adores You
+              </span>
+            </div>
+
+            <div class="page-footer-num page-footer-num--right">Page 01 of 06</div>
+          </div>
+        </article>
+
+        <!-- ==================== SPREAD 02: OUR LITTLE MEMORIES ==================== -->
+        <article
+          class="diary-spread"
+          data-page="2"
+          aria-label="Page 2: Our Little Memories"
+          hidden
+        >
+          <!-- Left Half of Spread 02 -->
+          <div class="spread-half spread-half--left spread-half--cream-textured">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter II · Our Little Memories</span>
+              <span class="stamp-badge-small">Polaroid Archive</span>
+            </div>
+
+            <h2
+              class="diary-heading diary-heading--compact"
+              data-bind="page2Heading"
+              data-editable="page2Heading"
+            >
+              Moments I Wish to Keep Forever
+            </h2>
+
+            <p
+              class="diary-intro-note"
+              data-bind="page2Intro"
+              data-editable="page2Intro"
+            >
+              Little snapshots tucked between these pages—click any Polaroid to see it up close, or add your own favorite photographs below.
+            </p>
+
+            <!-- Upload bar right inside the scrapbook -->
+            <div class="inline-upload-box">
+              <label for="photoUploadInput" class="scrapbook-upload-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Add Polaroid Photos</span>
+              </label>
+              <input
+                type="file"
+                id="photoUploadInput"
+                accept="image/*"
+                multiple
+                class="visually-hidden"
+              />
+              <span class="upload-hint">Select multiple photos · Click captions to edit</span>
+            </div>
+
+            <!-- Left Polaroid Grid -->
+            <div class="polaroid-board polaroid-board--left" id="polaroidBoardLeft"></div>
+
+            <div class="page-footer-num">02</div>
+          </div>
+
+          <!-- Right Half of Spread 02 -->
+          <div class="spread-half spread-half--right spread-half--rose-mat">
+            <div class="scrapbook-corner-doodle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#E3BE5A"/>
+              </svg>
+              <span>Collected with love</span>
+            </div>
+
+            <!-- Right Polaroid Grid -->
+            <div class="polaroid-board polaroid-board--right" id="polaroidBoardRight"></div>
+
+            <div class="page-footer-num page-footer-num--right">Page 02 of 06</div>
+          </div>
+        </article>
+
+        <!-- ==================== SPREAD 03: LITTLE THINGS, BIG FEELINGS ==================== -->
+        <article
+          class="diary-spread"
+          data-page="3"
+          aria-label="Page 3: Little Things, Big Feelings"
+          hidden
+        >
+          <!-- Left Half of Spread 03 -->
+          <div class="spread-half spread-half--left spread-half--rose-mat">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter III · Little Things, Big Feelings</span>
+              <span class="stamp-badge-small stamp-badge-small--light">Click notes to unfold</span>
+            </div>
+
+            <h2
+              class="diary-heading diary-heading--on-rose"
+              data-bind="page3Heading"
+              data-editable="page3Heading"
+            >
+              Things I Never Want You to Forget
+            </h2>
+
+            <!-- Vintage Manila Envelope Inspired by Reference -->
+            <div class="vintage-envelope-wrap">
+              <div
+                class="vintage-envelope"
+                id="vintageEnvelope"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-label="Open vintage keepsake envelope"
+              >
+                <div class="env-flap" aria-hidden="true"></div>
+                <div class="env-rose-sticker" aria-hidden="true">✿</div>
+                <div class="env-postage-stamp" aria-hidden="true">
+                  <span>♡</span>
+                </div>
+                <div class="env-letter-peek">
+                  <p class="env-note-text" data-bind="page3Note1" data-editable="page3Note1">
+                    Your smile makes ordinary days feel special.
+                  </p>
+                </div>
+                <span class="env-hint">Tap envelope to open</span>
+              </div>
+            </div>
+
+            <!-- Paper Scrap Note #2 -->
+            <div class="notes-column" id="notesColumnLeft"></div>
+
+            <div class="page-footer-num">03</div>
+          </div>
+
+          <!-- Right Half of Spread 03 -->
+          <div class="spread-half spread-half--right spread-half--cream-textured">
+            <div class="p3-right-doodle" aria-hidden="true">
+              <span class="doodle-line-heart">♡ Little reminders tucked away ♡</span>
+            </div>
+
+            <div class="notes-column notes-column--right" id="notesColumnRight"></div>
+
+            <div class="page-footer-num page-footer-num--right">Page 03 of 06</div>
+          </div>
+        </article>
+
+        <!-- ==================== SPREAD 04: A MEMORY IN MOTION ==================== -->
+        <article
+          class="diary-spread"
+          data-page="4"
+          aria-label="Page 4: A Memory in Motion"
+          hidden
+        >
+          <!-- Left Half of Spread 04 -->
+          <div class="spread-half spread-half--left spread-half--rose-mat">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter IV · A Memory in Motion</span>
+              <span class="stamp-badge-small stamp-badge-small--light">8mm Keepsake Reel</span>
+            </div>
+
+            <h2
+              class="diary-heading diary-heading--on-rose diary-heading--compact"
+              data-bind="page4Heading"
+              data-editable="page4Heading"
+            >
+              Some Moments Are Better Moving
+            </h2>
+
+            <div class="inline-upload-box inline-upload-box--light">
+              <label for="videoUploadInput" class="scrapbook-upload-btn scrapbook-upload-btn--cream">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+                <span>Add Personal Videos</span>
+              </label>
+              <input
+                type="file"
+                id="videoUploadInput"
+                accept="video/*"
+                multiple
+                class="visually-hidden"
+              />
+              <span class="upload-hint upload-hint--light">MP4 / MOV / WebM · Plays inline</span>
+            </div>
+
+            <div class="film-reel-board" id="filmReelBoard"></div>
+
+            <div class="page-footer-num">04</div>
+          </div>
+
+          <!-- Right Half of Spread 04: Final Birthday Letter -->
+          <div class="spread-half spread-half--right spread-half--ruled">
+            <div class="final-letter-stamp" aria-hidden="true">
+              <span>HAPPY</span>
+              <span>BIRTHDAY</span>
+            </div>
+
+            <div class="final-letter-card">
+              <p class="final-letter-kicker">A Birthday Letter · For Today &amp; Always</p>
+
+              <p
+                class="final-letter-body"
+                data-bind="page4Letter"
+                data-editable="page4Letter"
+              >
+                Happy Birthday, beautiful soul. May your life always be filled with laughter, endless happiness, and countless reasons to smile. This little diary is just a small reminder of how special you are.
+              </p>
+
+              <div class="final-heart-closing">
+                <div class="beating-heart" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="38" height="38">
+                    <path
+                      d="M16 28.5 C16 28.5 3.5 20.3 3.5 11.4 C3.5 7.2 6.8 4 10.9 4 C13.3 4 15.1 5.2 16 6.8 C16.9 5.2 18.7 4 21.1 4 C25.2 4 28.5 7.2 28.5 11.4 C28.5 20.3 16 28.5 16 28.5 Z"
+                      fill="#B0595B"
+                    />
+                  </svg>
+                </div>
+
+                <p
+                  class="closing-line"
+                  data-bind="page4Closing"
+                  data-editable="page4Closing"
+                >
+                  With all the love, always. ♡
+                </p>
+
+                <p class="closing-from">
+                  — <span data-bind="senderName" data-editable="senderName">Someone Who Adores You</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="page-footer-num page-footer-num--right">Page 04 of 06</div>
+          </div>
+        </article>
+
+        <!-- ==================== SPREAD 05: TEN CHERISHED FRAMES (10 PHOTOS) ==================== -->
+        <article
+          class="diary-spread"
+          data-page="5"
+          aria-label="Page 5: Ten Cherished Frames"
+          hidden
+        >
+          <!-- Left Half of Spread 05 (Slots 1-5) -->
+          <div class="spread-half spread-half--left spread-half--cream-textured">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter V · Ten Cherished Frames</span>
+              <span class="stamp-badge-small" id="page5CounterBadge">0 / 10 Photos</span>
+            </div>
+
+            <h2
+              class="diary-heading diary-heading--compact"
+              data-bind="page5Heading"
+              data-editable="page5Heading"
+            >
+              Ten Frames of My Favorite Person
+            </h2>
+
+            <p
+              class="diary-intro-note"
+              data-bind="page5Intro"
+              data-editable="page5Intro"
+            >
+              Ten Polaroid spots made just for your favorite pictures—upload up to 10 at once or tap any empty frame to fill it.
+            </p>
+
+            <div class="inline-upload-box">
+              <label for="page5BatchUploadInput" class="scrapbook-upload-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span>Add Up to 10 Photos</span>
+              </label>
+              <input
+                type="file"
+                id="page5BatchUploadInput"
+                accept="image/*"
+                multiple
+                class="visually-hidden"
+              />
+              <span class="upload-hint">Tap any slot #01–#10 to add or view</span>
+            </div>
+
+            <div class="ten-photo-grid" id="page5GridLeft"></div>
+
+            <div class="page-footer-num">05</div>
+          </div>
+
+          <!-- Right Half of Spread 05 (Slots 6-10) -->
+          <div class="spread-half spread-half--right spread-half--rose-mat">
+            <div class="scrapbook-corner-doodle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="#E3BE5A"/>
+              </svg>
+              <span>Frames #06 – #10</span>
+            </div>
+
+            <div class="ten-photo-grid" id="page5GridRight"></div>
+
+            <div class="page-footer-num page-footer-num--right">Page 05 of 06</div>
+          </div>
+        </article>
+
+        <!-- ==================== SPREAD 06: FIVE MOMENTS WORTH REPLAYING (5 VIDEOS) ==================== -->
+        <article
+          class="diary-spread"
+          data-page="6"
+          aria-label="Page 6: Five Moments Worth Replaying"
+          hidden
+        >
+          <!-- Left Half of Spread 06 (Video Slots 1-2) -->
+          <div class="spread-half spread-half--left spread-half--rose-mat">
+            <div class="page-header-meta">
+              <span class="chapter-tag">Chapter VI · Five Reels in Motion</span>
+              <span class="stamp-badge-small stamp-badge-small--light" id="page6CounterBadge">0 / 5 Videos</span>
+            </div>
+
+            <h2
+              class="diary-heading diary-heading--on-rose diary-heading--compact"
+              data-bind="page6Heading"
+              data-editable="page6Heading"
+            >
+              Five Moments Worth Replaying
+            </h2>
+
+            <p
+              class="diary-intro-note diary-intro-note--light"
+              data-bind="page6Intro"
+              data-editable="page6Intro"
+            >
+              Five little cinema reels for the videos that make me smile every time—upload up to 5 clips or tap any reel below.
+            </p>
+
+            <div class="inline-upload-box inline-upload-box--light">
+              <label for="page6BatchUploadInput" class="scrapbook-upload-btn scrapbook-upload-btn--cream">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+                <span>Add Up to 5 Videos</span>
+              </label>
+              <input
+                type="file"
+                id="page6BatchUploadInput"
+                accept="video/*"
+                multiple
+                class="visually-hidden"
+              />
+              <span class="upload-hint upload-hint--light">Reels #01 – #05 · Plays inline</span>
+            </div>
+
+            <div class="five-video-board" id="page6GridLeft"></div>
+
+            <div class="page-footer-num">06</div>
+          </div>
+
+          <!-- Right Half of Spread 06 (Video Slots 3-5) -->
+          <div class="spread-half spread-half--right spread-half--cream-textured">
+            <div class="p3-right-doodle" aria-hidden="true">
+              <span class="doodle-line-heart">🎞️ Reels #03 – #05 · Keepsake Cinema 🎞️</span>
+            </div>
+
+            <div class="five-video-board" id="page6GridRight"></div>
+
+            <div class="page-footer-num page-footer-num--right">Page 06 of 06</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Diary Navigation Controls -->
+      <footer class="diary-nav-bar" aria-label="Page turning controls">
+        <button
+          type="button"
+          id="closeBookBtn"
+          class="nav-pill nav-pill--ghost"
+          aria-label="Close diary and return to cover"
+        >
+          ← Cover
+        </button>
+
+        <div class="nav-page-controls">
+          <button
+            type="button"
+            id="prevPageBtn"
+            class="nav-pill"
+            aria-label="Previous diary page"
+          >
+            ← Previous Page
+          </button>
+
+          <div class="page-dots-indicator" role="status" aria-live="polite">
+            <span id="pageIndicatorText">Page 01 of 06</span>
+          </div>
+
+          <button
+            type="button"
+            id="nextPageBtn"
+            class="nav-pill"
+            aria-label="Next diary page"
+          >
+            Next Page →
+          </button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ==================== POLAROID LIGHTBOX MODAL ==================== -->
+  <div
+    class="lightbox-modal"
+    id="photoLightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxCaption"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-card">
+      <button
+        type="button"
+        class="lightbox-close"
+        id="lightboxCloseBtn"
+        aria-label="Close enlarged photo"
+      >
+        ✕
+      </button>
+
+      <div class="lightbox-polaroid">
+        <div class="lightbox-tape" aria-hidden="true"></div>
+        <img id="lightboxImg" src="" alt="" />
+        <div class="lightbox-meta">
+          <span class="lightbox-date" id="lightboxDate"></span>
+          <p class="lightbox-caption" id="lightboxCaption"></p>
+          <p class="lightbox-note" id="lightboxNote"></p>
+        </div>
+      </div>
+
+      <div class="lightbox-nav">
+        <button type="button" id="lightboxPrevBtn" class="nav-pill" aria-label="Previous photo">← Prev</button>
+        <button type="button" id="lightboxNextBtn" class="nav-pill" aria-label="Next photo">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PERSONALIZATION STUDIO DRAWER ==================== -->
+  <aside
+    class="personalize-drawer"
+    id="personalizeDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerHeading"
+    hidden
+  >
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer-panel">
+      <header class="drawer-header">
+        <div>
+          <h2 id="drawerHeading">Personalize Your Diary</h2>
+          <p class="drawer-sub">Customize every name, letter, photo &amp; video without touching code.</p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="drawer-close" aria-label="Close personalization panel">✕</button>
+      </header>
+
+      <div class="drawer-body">
+        <!-- Section 1: Cover & Names -->
+        <section class="studio-section">
+          <h3>Cover &amp; Names</h3>
+          <label class="studio-field">
+            <span>Recipient's Name</span>
+            <input type="text" id="inputRecipientName" placeholder="e.g., Momo" />
+          </label>
+          <label class="studio-field">
+            <span>Your Name / Signature</span>
+            <input type="text" id="inputSenderName" placeholder="e.g., Yours Forever" />
+          </label>
+          <label class="studio-field">
+            <span>Special Date / Occasion Badge</span>
+            <input type="text" id="inputSpecialDate" placeholder="e.g., Nov 26 · Happy Birthday" />
+          </label>
+          <label class="studio-field">
+            <span>Cover Title</span>
+            <input type="text" id="inputCoverTitle" />
+          </label>
+          <label class="studio-field">
+            <span>Cover Subtitle</span>
+            <input type="text" id="inputCoverSubtitle" />
+          </label>
+        </section>
+
+        <!-- Section 2: Page 1 Letter -->
+        <section class="studio-section">
+          <h3>Page 01 · The Beginning</h3>
+          <label class="studio-field">
+            <span>Heading</span>
+            <input type="text" id="inputPage1Heading" />
+          </label>
+          <label class="studio-field">
+            <span>Heartfelt Introduction</span>
+            <textarea id="inputPage1Body" rows="4"></textarea>
+          </label>
+          <label class="studio-field">
+            <span>Pinned Scrap Note</span>
+            <textarea id="inputPage1SideNote" rows="2"></textarea>
+          </label>
+        </section>
+
+        <!-- Section 3: Page 2 Photos -->
+        <section class="studio-section">
+          <h3>Page 02 · Polaroid Memories</h3>
+          <label class="studio-field">
+            <span>Page Heading</span>
+            <input type="text" id="inputPage2Heading" />
+          </label>
+          <label class="studio-field">
+            <span>Page Intro Note</span>
+            <textarea id="inputPage2Intro" rows="2"></textarea>
+          </label>
+          <div class="studio-upload-row">
+            <label for="studioPhotoInput" class="studio-btn">Upload Multiple Photos</label>
+            <input type="file" id="studioPhotoInput" accept="image/*" multiple class="visually-hidden" />
+          </div>
+          <div class="studio-media-list" id="studioPhotoList"></div>
+        </section>
+
+        <!-- Section 4: Page 3 Sweet Messages -->
+        <section class="studio-section">
+          <h3>Page 03 · Sweet Notes &amp; Letters</h3>
+          <label class="studio-field">
+            <span>Page Heading</span>
+            <input type="text" id="inputPage3Heading" />
+          </label>
+          <div id="studioNotesList" class="studio-notes-list"></div>
+          <button type="button" id="addSweetNoteBtn" class="studio-btn studio-btn--secondary">+ Add Another Little Note</button>
+        </section>
+
+        <!-- Section 5: Page 4 Videos & Final Letter -->
+        <section class="studio-section">
+          <h3>Page 04 · Videos &amp; Final Letter</h3>
+          <label class="studio-field">
+            <span>Page Heading</span>
+            <input type="text" id="inputPage4Heading" />
+          </label>
+          <div class="studio-upload-row">
+            <label for="studioVideoInput" class="studio-btn">Upload Multiple Videos</label>
+            <input type="file" id="studioVideoInput" accept="video/*" multiple class="visually-hidden" />
+          </div>
+          <div class="studio-media-list" id="studioVideoList"></div>
+          <label class="studio-field">
+            <span>Final Birthday Letter</span>
+            <textarea id="inputPage4Letter" rows="4"></textarea>
+          </label>
+          <label class="studio-field">
+            <span>Closing Line</span>
+            <input type="text" id="inputPage4Closing" />
+          </label>
+        </section>
+
+        <!-- Section 5B: Page 5 (10 Photos) -->
+        <section class="studio-section">
+          <h3>Page 05 · Ten Cherished Frames (10 Photos)</h3>
+          <label class="studio-field">
+            <span>Page Heading</span>
+            <input type="text" id="inputPage5Heading" />
+          </label>
+          <label class="studio-field">
+            <span>Page Intro Note</span>
+            <textarea id="inputPage5Intro" rows="2"></textarea>
+          </label>
+          <div class="studio-upload-row">
+            <label for="studioPage5PhotoInput" class="studio-btn">Upload Up to 10 Photos</label>
+            <input type="file" id="studioPage5PhotoInput" accept="image/*" multiple class="visually-hidden" />
+          </div>
+          <div class="studio-media-list" id="studioPage5PhotoList"></div>
+        </section>
+
+        <!-- Section 5C: Page 6 (5 Videos) -->
+        <section class="studio-section">
+          <h3>Page 06 · Five Reels in Motion (5 Videos)</h3>
+          <label class="studio-field">
+            <span>Page Heading</span>
+            <input type="text" id="inputPage6Heading" />
+          </label>
+          <label class="studio-field">
+            <span>Page Intro Note</span>
+            <textarea id="inputPage6Intro" rows="2"></textarea>
+          </label>
+          <div class="studio-upload-row">
+            <label for="studioPage6VideoInput" class="studio-btn">Upload Up to 5 Videos</label>
+            <input type="file" id="studioPage6VideoInput" accept="video/*" multiple class="visually-hidden" />
+          </div>
+          <div class="studio-media-list" id="studioPage6VideoList"></div>
+        </section>
+
+        <!-- Section 6: Background Music & Backup -->
+        <section class="studio-section">
+          <h3>Background Music (Offline Song)</h3>
+          <p class="studio-help">Choose an offline audio file from your device, or point to a file placed inside the <code>music/</code> folder.</p>
+
+          <label class="studio-field">
+            <span>Song Display Name</span>
+            <input type="text" id="inputMusicTitle" placeholder="e.g., Our Song" />
+          </label>
+
+          <div class="studio-upload-row">
+            <label for="studioAudioInput" class="studio-btn">Choose Offline Song (MP3/WAV/M4A)</label>
+            <input type="file" id="studioAudioInput" accept="audio/*" class="visually-hidden" />
+            <button type="button" id="studioMusicPlayBtn" class="studio-btn studio-btn--secondary">Play / Pause</button>
+            <button type="button" id="clearCustomAudioBtn" class="studio-btn studio-btn--ghost">Use Built-in Melody</button>
+          </div>
+
+          <label class="studio-field">
+            <span>Local Folder Song Path (optional, e.g. music/our-song.mp3)</span>
+            <input type="text" id="inputOfflineMusicPath" placeholder="music/our-song.mp3" />
+          </label>
+
+          <div class="studio-music-controls">
+            <label class="studio-field studio-field--grow">
+              <span>Volume (<strong id="musicVolumeValue">55%</strong>)</span>
+              <input type="range" id="inputMusicVolume" min="0" max="100" value="55" />
+            </label>
+            <label class="studio-checkbox">
+              <input type="checkbox" id="inputMusicLoop" checked />
+              <span>Loop song</span>
+            </label>
+          </div>
+
+          <p class="studio-audio-name" id="studioAudioName">Active audio: Built-in Music Box Waltz</p>
+
+          <div class="studio-actions-footer">
+            <button type="button" id="resetDiaryBtn" class="studio-btn studio-btn--danger">Reset to Default</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast notification -->
+  <div class="diary-toast" id="diaryToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
