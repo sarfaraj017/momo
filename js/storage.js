@@ -83,7 +83,7 @@
         {
           slot: 0,
           id: "p5-photo-0-1795702491608",
-          src: "",
+          src: "photos/p5-01.jpg",
           date: "Photo #01",
           caption: "😍",
           note: "",
@@ -92,7 +92,7 @@
         {
           slot: 1,
           id: "p5-photo-1-1795702491631",
-          src: "",
+          src: "photos/p5-02.jpg",
           date: "Photo #02",
           caption: "towords your 1st dream",
           note: "",
@@ -101,7 +101,7 @@
         {
           slot: 2,
           id: "p5-photo-2-1795702491661",
-          src: "",
+          src: "photos/p5-03.jpg",
           date: "Photo #03",
           caption: "speechless",
           note: "",
@@ -110,7 +110,7 @@
         {
           slot: 3,
           id: "p5-photo-3-1795702491679",
-          src: "",
+          src: "photos/p5-04.jpg",
           date: "Photo #04",
           caption: "love means only you",
           note: "",
@@ -119,7 +119,7 @@
         {
           slot: 4,
           id: "p5-photo-4-1795702491689",
-          src: "",
+          src: "photos/p5-05.jpg",
           date: "Photo #05",
           caption: "caring",
           note: "",
@@ -128,7 +128,7 @@
         {
           slot: 5,
           id: "p5-photo-5-1795702491698",
-          src: "",
+          src: "photos/p5-06.jpg",
           date: "Photo #06",
           caption: "happy happpyyy",
           note: "",
@@ -137,7 +137,7 @@
         {
           slot: 6,
           id: "p5-photo-6-1795702491707",
-          src: "",
+          src: "photos/p5-07.jpg",
           date: "Photo #07",
           caption: "😘",
           note: "",
@@ -146,7 +146,7 @@
         {
           slot: 7,
           id: "p5-photo-7-1795702491717",
-          src: "",
+          src: "photos/p5-08.jpg",
           date: "Photo #08",
           caption: "feeling close to closer",
           note: "",
@@ -155,7 +155,7 @@
         {
           slot: 8,
           id: "p5-photo-8-1795702491735",
-          src: "",
+          src: "photos/p5-09.jpg",
           date: "Photo #09",
           caption: "cutest one",
           note: "",
@@ -164,7 +164,7 @@
         {
           slot: 9,
           id: "p5-photo-9-1795702491756",
-          src: "",
+          src: "photos/p5-10.jpg",
           date: "Photo #10",
           caption: "falling in love",
           note: "",
@@ -181,7 +181,7 @@
         {
           id: "photo-1795701968479-eshzz",
           isSample: false,
-          src: "",
+          src: "photos/p2-1.jpg",
           date: "Memory 16th JUNE 2026",
           caption: "1st day we meet.....jokhon amader journey suru hoy.....mone pore sedin er kotha ?? hihihi",
           note: "Click to view full memory",
@@ -190,7 +190,7 @@
         {
           id: "photo-1795702079893-z99ln",
           isSample: false,
-          src: "",
+          src: "photos/p2-2.jpg",
           date: "Memory",
           caption: "evabei theke jeo priyo.....don't overtink okay my girl...😘😘",
           note: "Click to view full memory",
@@ -320,15 +320,30 @@
     }));
   }
 
+  function keepStaticSrc(src, isSample) {
+    if (!src) return "";
+    if (isSample || src.startsWith("data:") || src.startsWith("photos/")) {
+      return src;
+    }
+    return "";
+  }
+
   function normalizeSlots(saved, fallback) {
     if (!Array.isArray(saved) || saved.length !== fallback.length) {
       return fallback;
     }
-    return fallback.map((def, idx) => ({
-      ...def,
-      ...(saved[idx] || {}),
-      slot: idx
-    }));
+    return fallback.map((def, idx) => {
+      const item = saved[idx] || {};
+      const merged = {
+        ...def,
+        ...item,
+        slot: idx
+      };
+      if (!merged.src && merged.id && merged.id === def.id && def.src) {
+        merged.src = def.src;
+      }
+      return merged;
+    });
   }
 
   function loadState() {
@@ -337,13 +352,22 @@
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
+      const parsedPhotos = Array.isArray(parsed.photos)
+        ? parsed.photos.map((p) => {
+            if (!p.src && p.id) {
+              const match = defaults.photos.find((d) => d.id === p.id);
+              if (match && match.src) return { ...p, src: match.src };
+            }
+            return p;
+          })
+        : defaults.photos;
       return {
         ...defaults,
         ...parsed,
         page3Notes: Array.isArray(parsed.page3Notes) && parsed.page3Notes.length
           ? parsed.page3Notes
           : defaults.page3Notes,
-        photos: Array.isArray(parsed.photos) ? parsed.photos : defaults.photos,
+        photos: parsedPhotos,
         videos: Array.isArray(parsed.videos) ? parsed.videos : defaults.videos,
         page5Photos: normalizeSlots(parsed.page5Photos, defaults.page5Photos),
         page6Videos: normalizeSlots(parsed.page6Videos, defaults.page6Videos)
@@ -360,7 +384,7 @@
         photos: state.photos.map((p) => ({
           id: p.id,
           isSample: Boolean(p.isSample),
-          src: p.isSample || (p.src && p.src.startsWith("data:")) ? p.src : "",
+          src: keepStaticSrc(p.src, p.isSample),
           date: p.date,
           caption: p.caption,
           note: p.note,
@@ -374,7 +398,7 @@
         page5Photos: (state.page5Photos || []).map((p) => ({
           slot: p.slot,
           id: p.id || null,
-          src: p.src && p.src.startsWith("data:") ? p.src : "",
+          src: keepStaticSrc(p.src, false),
           date: p.date,
           caption: p.caption,
           note: p.note,

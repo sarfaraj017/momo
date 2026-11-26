@@ -220,8 +220,7 @@
   }
 
   function getPhotoUrl(photo) {
-    if (photo.src) return photo.src;
-    return objectUrls.get(photo.id) || "";
+    return objectUrls.get(photo.id) || photo.src || "";
   }
 
   /* ========================================================================
@@ -859,6 +858,7 @@
 
     const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
     slot.id = id;
+    slot.src = "";
     slot.date = `Photo #${String(slotIndex + 1).padStart(2, "0")}`;
     slot.caption = cleanName || "A favorite moment";
     persistState();
@@ -871,7 +871,7 @@
 
     let added = 0;
     for (const file of files) {
-      const nextIdx = state.page5Photos.findIndex((s) => !s.id || !objectUrls.has(s.id));
+      const nextIdx = state.page5Photos.findIndex((s) => !s.src && (!s.id || !objectUrls.has(s.id)));
       if (nextIdx === -1) break;
       await assignPage5SlotFile(nextIdx, file);
       added += 1;
@@ -895,6 +895,7 @@
       await storage.deleteBlob(slot.id);
     }
     slot.id = null;
+    slot.src = "";
     slot.date = `Photo #${String(slotIndex + 1).padStart(2, "0")}`;
     slot.caption = "A favorite moment";
     slot.note = "";
