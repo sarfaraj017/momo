@@ -32,13 +32,13 @@
 
   function getBaseDefaultState() {
     return {
-      recipientName: "You",
+      recipientName: "my best friend MOMO",
       senderName: "With all my love",
       specialDate: "Birthday Edition",
       coverTitle: "A Little Book About You",
       coverSubtitle: "Written with love, just for you.",
 
-      page1Heading: "Dear You...",
+      page1Heading: "Dear my best friend....",
       page1Body:
         "Some people come into our lives unexpectedly, and somehow they make everything a little more beautiful. This little diary is my way of celebrating someone who deserves all the happiness in the world. Today, every page belongs to you.",
       page1SideNote:
@@ -58,7 +58,7 @@
         {
           id: "note-2",
           tag: "A gentle reminder",
-          text: "Never forget how precious you are."
+          text: "Never forget how precious you are. my sweet ❤️"
         },
         {
           id: "note-3",
@@ -78,9 +78,99 @@
       page4Closing: "With all the love, always. ♡",
 
       page5Heading: "Ten Frames of My Favorite Person",
-      page5Intro:
-        "Ten Polaroid spots made just for your favorite pictures—upload up to 10 at once or tap any empty frame to fill it.",
-      page5Photos: createEmptyPhotoSlots(10),
+      page5Intro: "yes only you.........",
+      page5Photos: [
+        {
+          slot: 0,
+          id: "p5-photo-0-1795702491608",
+          src: "",
+          date: "Photo #01",
+          caption: "😍",
+          note: "",
+          angle: -2.4
+        },
+        {
+          slot: 1,
+          id: "p5-photo-1-1795702491631",
+          src: "",
+          date: "Photo #02",
+          caption: "towords your 1st dream",
+          note: "",
+          angle: 2.1
+        },
+        {
+          slot: 2,
+          id: "p5-photo-2-1795702491661",
+          src: "",
+          date: "Photo #03",
+          caption: "speechless",
+          note: "",
+          angle: -1.7
+        },
+        {
+          slot: 3,
+          id: "p5-photo-3-1795702491679",
+          src: "",
+          date: "Photo #04",
+          caption: "love means only you",
+          note: "",
+          angle: 2.5
+        },
+        {
+          slot: 4,
+          id: "p5-photo-4-1795702491689",
+          src: "",
+          date: "Photo #05",
+          caption: "caring",
+          note: "",
+          angle: -2
+        },
+        {
+          slot: 5,
+          id: "p5-photo-5-1795702491698",
+          src: "",
+          date: "Photo #06",
+          caption: "happy happpyyy",
+          note: "",
+          angle: 1.9
+        },
+        {
+          slot: 6,
+          id: "p5-photo-6-1795702491707",
+          src: "",
+          date: "Photo #07",
+          caption: "😘",
+          note: "",
+          angle: -2.6
+        },
+        {
+          slot: 7,
+          id: "p5-photo-7-1795702491717",
+          src: "",
+          date: "Photo #08",
+          caption: "feeling close to closer",
+          note: "",
+          angle: 1.6
+        },
+        {
+          slot: 8,
+          id: "p5-photo-8-1795702491735",
+          src: "",
+          date: "Photo #09",
+          caption: "cutest one",
+          note: "",
+          angle: -1.5
+        },
+        {
+          slot: 9,
+          id: "p5-photo-9-1795702491756",
+          src: "",
+          date: "Photo #10",
+          caption: "falling in love",
+          note: "",
+          angle: 2.3
+        }
+      ],
 
       page6Heading: "Five Moments Worth Replaying",
       page6Intro:
@@ -89,37 +179,28 @@
 
       photos: [
         {
-          id: "sample-photo-1",
-          isSample: true,
-          src: makeSampleSvg("#f3d7b9", "#d2958b", "#a95f5b", "Golden Hour Walks"),
-          date: "Favorite Day",
-          caption: "The kind of laugh I never want to forget",
-          note: "Click 'Add Polaroid Photos' to place your real snapshots here.",
-          angle: -3.2
+          id: "photo-1795701968479-eshzz",
+          isSample: false,
+          src: "",
+          date: "Memory 16th JUNE 2026",
+          caption: "1st day we meet.....jokhon amader journey suru hoy.....mone pore sedin er kotha ?? hihihi",
+          note: "Click to view full memory",
+          angle: -3.6
         },
         {
-          id: "sample-photo-2",
-          isSample: true,
-          src: makeSampleSvg("#e8d4c3", "#b87b75", "#7f4c49", "Coffee & Little Talks"),
-          date: "Autumn Afternoon",
-          caption: "Warm cups & endless stories",
-          note: "Every caption & date below a photo is editable.",
-          angle: 2.6
-        },
-        {
-          id: "sample-photo-3",
-          isSample: true,
-          src: makeSampleSvg("#f1dfc4", "#c98f84", "#8e5955", "Just Being Us"),
-          date: "Always Remember",
-          caption: "Ordinary minutes turned into magic",
-          note: "Click any photo to view it large.",
-          angle: -1.8
+          id: "photo-1795702079893-z99ln",
+          isSample: false,
+          src: "",
+          date: "Memory",
+          caption: "evabei theke jeo priyo.....don't overtink okay my girl...😘😘",
+          note: "Click to view full memory",
+          angle: 2.4
         }
       ],
 
       videos: [],
       customAudioMeta: null,
-      musicTitle: "Built-in Music Box Waltz",
+      musicTitle: "Chaar Kadam Full Video Song PK Sushant Singh Rajput Anushka Sharma Shaan, Shreya Ghoshal",
       offlineMusicPath: "",
       musicVolume: 0.55,
       musicLoop: true
