@@ -957,6 +957,14 @@
 
           <p class="studio-audio-name" id="studioAudioName">Active audio: Built-in Music Box Waltz</p>
 
+          <div class="studio-permanent-box">
+            <p class="studio-help"><strong>Make Browser Edits Permanent:</strong> Save your Quick Edits &amp; photos into <code>js/saved-edits.js</code> so they stay permanently across refreshes and other devices.</p>
+            <div class="studio-upload-row">
+              <button type="button" id="exportSavedEditsBtn" class="studio-btn">Download saved-edits.js</button>
+              <button type="button" id="copyEditsBtn" class="studio-btn studio-btn--secondary">Copy Text Edits</button>
+            </div>
+          </div>
+
           <div class="studio-actions-footer">
             <button type="button" id="resetDiaryBtn" class="studio-btn studio-btn--danger">Reset to Default</button>
           </div>
@@ -969,6 +977,7 @@
   <div class="diary-toast" id="diaryToast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/audio.js"></script>
+  <script src="js/saved-edits.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
 </body>

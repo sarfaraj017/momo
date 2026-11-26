@@ -2359,3 +2359,14 @@ body.is-edit-mode [data-editable]:focus {
   height: 16px;
   accent-color: var(--rose-paper);
 }
+
+.studio-permanent-box {
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(156, 89, 84, 0.45);
+  background: rgba(255, 250, 240, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -30,7 +30,7 @@
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
   }
 
-  function getDefaultState() {
+  function getBaseDefaultState() {
     return {
       recipientName: "You",
       senderName: "With all my love",
@@ -123,6 +123,24 @@
       offlineMusicPath: "",
       musicVolume: 0.55,
       musicLoop: true
+    };
+  }
+
+  function getDefaultState() {
+    const base = getBaseDefaultState();
+    const baked = global.DIARY_SAVED_EDITS;
+    if (!baked || typeof baked !== "object") {
+      return base;
+    }
+    return {
+      ...base,
+      ...baked,
+      page3Notes: Array.isArray(baked.page3Notes) && baked.page3Notes.length
+        ? baked.page3Notes
+        : base.page3Notes,
+      photos: Array.isArray(baked.photos) ? baked.photos : base.photos,
+      page5Photos: normalizeSlots(baked.page5Photos, base.page5Photos),
+      page6Videos: normalizeSlots(baked.page6Videos, base.page6Videos)
     };
   }
 
@@ -261,7 +279,7 @@
         photos: state.photos.map((p) => ({
           id: p.id,
           isSample: Boolean(p.isSample),
-          src: p.isSample ? p.src : "",
+          src: p.isSample || (p.src && p.src.startsWith("data:")) ? p.src : "",
           date: p.date,
           caption: p.caption,
           note: p.note,
@@ -275,6 +293,7 @@
         page5Photos: (state.page5Photos || []).map((p) => ({
           slot: p.slot,
           id: p.id || null,
+          src: p.src && p.src.startsWith("data:") ? p.src : "",
           date: p.date,
           caption: p.caption,
           note: p.note,

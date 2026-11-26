@@ -93,6 +93,8 @@
   const inputMusicVolume = document.getElementById("inputMusicVolume");
   const musicVolumeValue = document.getElementById("musicVolumeValue");
   const inputMusicLoop = document.getElementById("inputMusicLoop");
+  const exportSavedEditsBtn = document.getElementById("exportSavedEditsBtn");
+  const copyEditsBtn = document.getElementById("copyEditsBtn");
   const resetDiaryBtn = document.getElementById("resetDiaryBtn");
 
   const diaryToast = document.getElementById("diaryToast");
@@ -218,7 +220,7 @@
   }
 
   function getPhotoUrl(photo) {
-    if (photo.isSample) return photo.src;
+    if (photo.src) return photo.src;
     return objectUrls.get(photo.id) || "";
   }
 
@@ -332,7 +334,9 @@
     polaroidBoardLeft.innerHTML = "";
     polaroidBoardRight.innerHTML = "";
 
-    const validPhotos = state.photos.filter((p) => p.isSample || objectUrls.has(p.id));
+    const validPhotos = state.photos.filter(
+      (p) => p.isSample || Boolean(p.src) || objectUrls.has(p.id)
+    );
 
     if (validPhotos.length === 0) {
       const emptyMsg = document.createElement("p");
@@ -802,14 +806,16 @@
     page5GridRight.innerHTML = "";
 
     const slots = state.page5Photos || [];
-    const filledPhotos = slots.filter((s) => s.id && objectUrls.has(s.id));
+    const filledPhotos = slots.filter(
+      (s) => Boolean(s.src) || (s.id && objectUrls.has(s.id))
+    );
     if (page5CounterBadge) {
       page5CounterBadge.textContent = `${filledPhotos.length} / 10 Photos`;
     }
 
     slots.forEach((slot, idx) => {
       const targetBoard = idx < 5 ? page5GridLeft : page5GridRight;
-      if (slot.id && objectUrls.has(slot.id)) {
+      if (Boolean(slot.src) || (slot.id && objectUrls.has(slot.id))) {
         const filledIdx = filledPhotos.indexOf(slot);
         const card = createPolaroidElement(slot, {
           compact: true,
@@ -1225,7 +1231,7 @@
     studioPage5PhotoList.innerHTML = "";
 
     (state.page5Photos || []).forEach((slot, idx) => {
-      const hasPhoto = Boolean(slot.id && objectUrls.has(slot.id));
+      const hasPhoto = Boolean(slot.src) || Boolean(slot.id && objectUrls.has(slot.id));
       const item = document.createElement("div");
       item.className = "studio-media-item";
 
@@ -1235,7 +1241,7 @@
       if (hasPhoto) {
         const thumb = document.createElement("img");
         thumb.className = "studio-thumb";
-        thumb.src = objectUrls.get(slot.id);
+        thumb.src = getPhotoUrl(slot);
         thumb.alt = "";
         top.appendChild(thumb);
       }
@@ -1530,6 +1536,108 @@
         state.musicLoop = inputMusicLoop.checked;
         audio.setLoop(state.musicLoop);
         persistState();
+      });
+    }
+
+    async function blobToDataUrl(id, fallbackSrc) {
+      if (fallbackSrc) return fallbackSrc;
+      const blob = await storage.getBlob(id);
+      if (!blob) return "";
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function buildPermanentPayload(includePhotoData) {
+      const exportedPhotos = [];
+      for (const p of state.photos) {
+        const src = includePhotoData ? await blobToDataUrl(p.id, p.src) : (p.isSample ? p.src : "");
+        exportedPhotos.push({
+          id: p.id,
+          isSample: Boolean(p.isSample),
+          src,
+          date: p.date,
+          caption: p.caption,
+          note: p.note,
+          angle: p.angle
+        });
+      }
+
+      const exportedPage5Photos = [];
+      for (const s of state.page5Photos || []) {
+        const src = includePhotoData && (s.id || s.src) ? await blobToDataUrl(s.id, s.src) : "";
+        exportedPage5Photos.push({
+          slot: s.slot,
+          id: s.id || null,
+          src,
+          date: s.date,
+          caption: s.caption,
+          note: s.note,
+          angle: s.angle
+        });
+      }
+
+      return {
+        recipientName: state.recipientName,
+        senderName: state.senderName,
+        specialDate: state.specialDate,
+        coverTitle: state.coverTitle,
+        coverSubtitle: state.coverSubtitle,
+        page1Heading: state.page1Heading,
+        page1Body: state.page1Body,
+        page1SideNote: state.page1SideNote,
+        page2Heading: state.page2Heading,
+        page2Intro: state.page2Intro,
+        page3Heading: state.page3Heading,
+        page3Notes: state.page3Notes,
+        page4Heading: state.page4Heading,
+        page4Letter: state.page4Letter,
+        page4Closing: state.page4Closing,
+        page5Heading: state.page5Heading,
+        page5Intro: state.page5Intro,
+        page6Heading: state.page6Heading,
+        page6Intro: state.page6Intro,
+        musicTitle: state.musicTitle,
+        offlineMusicPath: state.offlineMusicPath,
+        musicVolume: state.musicVolume,
+        musicLoop: state.musicLoop,
+        photos: exportedPhotos,
+        page5Photos: exportedPage5Photos
+      };
+    }
+
+    if (exportSavedEditsBtn) {
+      exportSavedEditsBtn.addEventListener("click", async () => {
+        const payload = await buildPermanentPayload(true);
+        const fileBody =
+          "/**\n * Permanent diary edits — place inside js/saved-edits.js\n */\n" +
+          `window.DIARY_SAVED_EDITS = ${JSON.stringify(payload, null, 2)};\n`;
+        const blob = new Blob([fileBody], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "saved-edits.js";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded saved-edits.js — replace js/saved-edits.js");
+      });
+    }
+
+    if (copyEditsBtn) {
+      copyEditsBtn.addEventListener("click", async () => {
+        const payload = await buildPermanentPayload(false);
+        const text = JSON.stringify(payload, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Copied text edits to clipboard!");
+        } catch {
+          window.prompt("Copy your edits below:", text);
+        }
       });
     }
 
